@@ -28,6 +28,9 @@ static const double batchTimeoutSeconds=900;
 - (void)armBatchDeadline {
     if(self.batchDeadline)dispatch_source_cancel(self.batchDeadline);__weak typeof(self) weak=self;NSUInteger epoch=self.batchEpoch;
     self.batchDeadline=SAPScheduleDeadline(dispatch_get_main_queue(),batchTimeoutSeconds,^{typeof(self) task=weak;if(!task || !task.active || task.batchEpoch!=epoch)return;task.batchDeadline=nil;
+        // Still behind other downloads: its own work has not begun, so there is no news to miss.
+        NSDictionary *context=task.nativeStarted?task.contextState:task.albumContextState;
+        if([context[@"phase"]isEqual:@"queued"] && ![context[@"error"]length]){[task armBatchDeadline];return;}
         if(!task.cancelled)task.stopped=YES;[task finish:SAPLocalized(@"spotify_did_not_confirm_the_current")];
     });
 }

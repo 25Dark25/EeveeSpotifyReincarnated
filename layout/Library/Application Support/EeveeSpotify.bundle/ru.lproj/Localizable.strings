@@ -1035,6 +1035,7 @@ manage_downloads_subtitle = "Офлайн-загрузки Pixie";
 "offline_backup_open" = "Открыть в Spotify";
 "offline_backup_tracks_format" = "Треков: %@ · открыть в Spotify";
 "offline_backup_not_changed_format" = "Spotify не изменил офлайн-доступ. %@";
+"offline_backup_not_confirmed" = "Spotify ещё не подтвердил изменение. Если оно применится позже, переключатель обновится сам.";
 "offline_backup_turn_off_title" = "Выключить офлайн-доступ?";
 "offline_backup_turn_off_message" = "Вы не сможете слушать музыку без интернета на этом устройстве. Все загрузки будут удалены.";
 "offline_backup_turn_off" = "Выключить";

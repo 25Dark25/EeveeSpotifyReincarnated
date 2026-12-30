@@ -113,8 +113,9 @@ static void SAPAfterDialogDismissal(UIAlertController *dialog,dispatch_block_t c
         BOOL known=[native[@"state"]length] && ![native[@"state"]isEqual:@"unknown"];
         live[@"state"]=[items[@"active"]boolValue]?@"partial":known?@"not_downloaded":@"unknown";
         live[@"phase"]=[items[@"active"]boolValue]?@"registering":known?@"unregistered":@"unverified";
-        if([native[@"phase"]isEqual:@"failed"]){live[@"phase"]=@"failed";live[@"error"]=native[@"error"]?:SAPLocalized(@"album_registration_failed");}
     }
+    // The item stream has no reason of its own: a failed release shows the native one unless its tracks still move.
+    if([native[@"phase"]isEqual:@"failed"] && ![@[@"queued",@"waiting",@"downloading",@"stopping"]containsObject:items[@"phase"]?:@""]){live[@"phase"]=@"failed";live[@"error"]=[native[@"error"]length]?native[@"error"]:SAPLocalized(@"album_registration_failed");}
     if([native[@"can_continue"]boolValue] || [native[@"stop_pending"]boolValue]){
         for(NSString *key in @[@"can_continue",@"stop_pending",@"stopped_visual"])if(native[key])live[key]=native[key];
     }

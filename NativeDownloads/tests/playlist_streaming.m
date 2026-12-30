@@ -258,5 +258,18 @@ int main(void){@autoreleasepool{
  waitFor(^BOOL{return ![a[@"active"]boolValue];});assert([a[@"can_continue"]boolValue]);
  detachA();SAPPlaylistSetBatchTimeoutForTesting(900);assert(itemStreams.count==0 && nativeObservers.count==0);
  puts("PASS: a playlist that keeps downloading is not cut off; it stops only after a whole limit without news");
+
+ // Two other playlists hold the native slots: ours waits in the queue for longer than the limit.
+ reset();choice=oneAlbum(18200,1);playlistItems[playlist(21)]=@[track(18300)];SAPPlaylistSetBatchTimeoutForTesting(.3);
+ detachA=SAPObservePlaylistReleaseDownloadsForArtist(artist(23),choice,^(NSDictionary *v){a=v;});
+ assert(SAPStartPlaylistReleaseDownloadForArtist(artist(23),choice,playlist(21),@"Queued playlist",&error));
+ waitFor(^BOOL{return nativeObservers[album(18200)]!=nil;});completeTracks(albumTracks[album(18200)]);waitFor(^BOOL{return nativeObservers[playlist(21)]!=nil;});
+ NSMutableDictionary *waiting=[nativeStates[playlist(21)]mutableCopy];waiting[@"phase"]=@"queued";waiting[@"owned"]=@NO;nativeStates[playlist(21)]=waiting;publishNative(playlist(21));
+ pump(1);assert([a[@"active"]boolValue]);
+ // A queue stopped with a reason still ends at the limit.
+ waiting=[waiting mutableCopy];waiting[@"error"]=@"Status streams failed";nativeStates[playlist(21)]=waiting;publishNative(playlist(21));
+ waitFor(^BOOL{return ![a[@"active"]boolValue];});assert([a[@"can_continue"]boolValue]);
+ detachA();SAPPlaylistSetBatchTimeoutForTesting(900);assert(itemStreams.count==0 && nativeObservers.count==0);
+ puts("PASS: a playlist waiting behind other downloads keeps its place; a queue stopped with a reason still ends");
  return 0;
 }}

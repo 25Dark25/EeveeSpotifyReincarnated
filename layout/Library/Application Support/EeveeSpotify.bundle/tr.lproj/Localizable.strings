@@ -1068,6 +1068,7 @@ manage_downloads_subtitle = "Pixie çevrimdışı indirmeleri";
 "offline_backup_open" = "Spotify'da aç";
 "offline_backup_tracks_format" = "%@ şarkı · Spotify'da aç";
 "offline_backup_not_changed_format" = "Spotify çevrimdışı erişimi değiştirmedi. %@";
+"offline_backup_not_confirmed" = "Spotify değişikliği henüz onaylamadı. Daha sonra uygulanırsa anahtar kendiliğinden güncellenir.";
 "offline_backup_turn_off_title" = "Çevrimdışı erişim kapatılsın mı?";
 "offline_backup_turn_off_message" = "Bu cihazda çevrimdışıyken içerik dinleyemezsin. Tüm indirmelerin silinecek.";
 "offline_backup_turn_off" = "Kapat";

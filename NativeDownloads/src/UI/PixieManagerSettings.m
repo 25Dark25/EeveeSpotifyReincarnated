@@ -725,8 +725,10 @@ static id SAPLyricsCatalogObserver;
     SAPOfflineAccessSet(enabled,^(BOOL accepted,NSString *error){
         typeof(self) page=weak;if(!page)return;
         page.changingBackup=NO;[page.tableView reloadData];
-        if(accepted||page.presentedViewController)return;
-        UIAlertController *alert=[UIAlertController alertControllerWithTitle:SAPLocalized(@"offline_access_downloads") message:[NSString stringWithFormat:SAPLocalized(@"offline_backup_not_changed_format"),error?:@""] preferredStyle:UIAlertControllerStyleAlert];
+        if(accepted||page.presentedViewController||SAPOfflineAccessLastState()==(enabled?1:0))return;
+        // Without a reason Spotify only has not confirmed it yet; the row follows a later answer by itself.
+        NSString *message=error.length?[NSString stringWithFormat:SAPLocalized(@"offline_backup_not_changed_format"),error]:SAPLocalized(@"offline_backup_not_confirmed");
+        UIAlertController *alert=[UIAlertController alertControllerWithTitle:SAPLocalized(@"offline_access_downloads") message:message preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:SAPLocalized(@"ok") style:UIAlertActionStyleCancel handler:nil]];
         [page presentViewController:alert animated:YES completion:nil];
     });

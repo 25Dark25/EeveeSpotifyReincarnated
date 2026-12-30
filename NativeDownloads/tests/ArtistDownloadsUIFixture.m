@@ -334,6 +334,12 @@ static void finish(NSString *message){NSURL*d=[NSFileManager.defaultManager URLs
           NSUInteger leasesBeforeScroll=itemAttaches;NSString *subtitleBeforeScroll=((UIListContentConfiguration *)releaseCell.contentConfiguration).secondaryText;
           for(NSUInteger scroll=0;scroll<80;scroll++){[page.tableView.delegate scrollViewDidEndDecelerating:page.tableView];assert(albumIndicator(releaseCell)==ring && [releaseCell.contentView.subviews filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(UIView *view,NSDictionary *bindings){return [view.accessibilityIdentifier isEqual:@"PixieAlbumStatus"];}]].count==1);}
           assert(itemAttaches==leasesBeforeScroll && [((UIListContentConfiguration *)releaseCell.contentConfiguration).secondaryText isEqual:subtitleBeforeScroll]);
+          // A native failure shows its reason in the row unless the tracks still download another way.
+          NSDictionary *before=states[uri(3)];states[uri(3)]=@{@"state":@"not_downloaded",@"phase":@"failed",@"active":@NO,@"error":@"Native reason"};emit(NO);
+          assert(![((UIListContentConfiguration *)releaseCell.contentConfiguration).secondaryText containsString:@"Native reason"]);
+          itemStates=@{uri(3):@{@"state":@"not_downloaded",@"phase":@"idle",@"active":@NO}};itemObserver(@{@"album_states":itemStates});flushFixtureUI();
+          assert([((UIListContentConfiguration *)releaseCell.contentConfiguration).secondaryText containsString:@"Native reason"]);
+          states[uri(3)]=before;emit(NO);
           emitItems(3);assert(![[[page valueForKey:@"sessionSnapshot"][@"album_states"][uri(3)]objectForKey:@"state"]isEqual:@"downloaded"]);states[uri(3)]=@{@"state":@"downloaded",@"active":@NO};emit(NO);UIImageView *complete=(id)albumIndicator(releaseCell);assert([complete isKindOfClass:UIImageView.class] && [complete.tintColor isEqual:UIColor.systemGreenColor]);
           NSUInteger separateBeforeCached=starts;((void(*)(id,SEL,id))objc_msgSend)(page,NSSelectorFromString(@"startReleases:"),@[catalog()[@"sections"][2][@"releases"][0]]);assert(starts==separateBeforeCached);
           // Selection remains usable while the first playlist continues downloading.

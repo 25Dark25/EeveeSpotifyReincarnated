@@ -1156,6 +1156,7 @@ manage_downloads_subtitle = "Descargas sin conexión de Pixie";
 "offline_backup_open" = "Abrir en Spotify";
 "offline_backup_tracks_format" = "%@ canciones · abrir en Spotify";
 "offline_backup_not_changed_format" = "Spotify no ha cambiado el acceso sin conexión. %@";
+"offline_backup_not_confirmed" = "Spotify aún no ha confirmado el cambio. Si se aplica más tarde, el interruptor se actualizará solo.";
 "offline_backup_turn_off_title" = "¿Desactivar el acceso sin conexión?";
 "offline_backup_turn_off_message" = "No podrás reproducir contenido sin conexión en este dispositivo. Se eliminarán todas tus descargas.";
 "offline_backup_turn_off" = "Desactivar";

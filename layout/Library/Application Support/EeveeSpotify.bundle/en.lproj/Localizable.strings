@@ -1190,6 +1190,7 @@ manage_downloads_subtitle = "Pixie offline downloads";
 "offline_backup_open" = "Open in Spotify";
 "offline_backup_tracks_format" = "%@ tracks · open in Spotify";
 "offline_backup_not_changed_format" = "Spotify did not change Offline access. %@";
+"offline_backup_not_confirmed" = "Spotify has not confirmed the change yet. If it goes through later, the switch will update by itself.";
 "offline_backup_turn_off_title" = "Turn off offline access?";
 "offline_backup_turn_off_message" = "You won't be able to play content when you're offline on this device. All your downloads will be removed.";
 "offline_backup_turn_off" = "Turn off";
