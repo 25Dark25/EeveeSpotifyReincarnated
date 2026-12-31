@@ -265,7 +265,7 @@ private func publishFetchedKaraokeLyrics(_ dto: LyricsDto, trackId: String, sour
         providerKey: LyricsSourceID(source).description.lowercased(),
         since: mark
     ), karaokeBelongsToFetchedSource(parsed, source: source) {
-        KaraokeLyricsStore.shared.set(trackId: trackId, lyrics: parsed)
+        KaraokeLyricsStore.shared.set(trackId: trackId, lyrics: parsed.attaching(dto.translation, of: dto.lines))
         return
     }
     guard !KaraokeLyricsStore.shared.wasSet(trackId: trackId, since: mark) else { return }

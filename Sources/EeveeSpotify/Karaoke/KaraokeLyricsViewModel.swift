@@ -15,6 +15,17 @@ final class KaraokeLyricsViewModel: ObservableObject {
     @Published private(set) var timingOffsetMs: Int = 0
     @Published private(set) var trackTimingOffsetMs: Int = 0
 
+    /// What goes under the lines, by line; empty while it is off.
+    @Published private(set) var translations: [Int: String] = [:]
+    /// Set while the device translates this song.
+    @Published private(set) var translationRequest: KaraokeTranslationRequest?
+    private(set) var translationSource = KaraokeTranslationSource.none
+    private var songLanguage: String?
+    private var translationRequests = 0
+    /// Languages the device could not translate or the user did not want to download: not asked for again with
+    /// every song, only with the button.
+    private static var refusedLanguages = Set<String>()
+
     private let onNoLyrics: () -> Void
     private var observer: NSObjectProtocol?
     private var retryWork: DispatchWorkItem?
@@ -49,6 +60,43 @@ final class KaraokeLyricsViewModel: ObservableObject {
         } ?? []
         playbackPlan = lyrics.map { KaraokePlaybackPlan(lyrics: $0, options: UserDefaults.karaokeOptions) }
         layoutVersion += 1
+        songLanguage = lyrics?.dominantLanguage
+        refreshTranslation()
+    }
+
+    private func refreshTranslation() {
+        translations = [:]
+        translationRequest = nil
+        let target = Locale.preferredLanguages.first ?? "en"
+        translationSource = .choose(
+            song: songLanguage,
+            provided: lyrics?.translationLanguage,
+            target: target,
+            onDevice: KaraokeTranslator.isAvailable
+        )
+        guard let lyrics, UserDefaults.karaokeTranslationEnabled, translationSource != .none else { return }
+        guard translationSource == .onDevice, let songLanguage, !Self.refusedLanguages.contains(songLanguage) else {
+            translations = lyrics.providedTranslations
+            return
+        }
+        translationRequests += 1
+        translationRequest = KaraokeTranslationRequest(
+            id: translationRequests, source: songLanguage, target: target, lines: lyrics.linesToTranslate
+        )
+    }
+
+    func finishTranslation(_ request: KaraokeTranslationRequest, result: [Int: String]?) {
+        guard request == translationRequest else { return }
+        translationRequest = nil
+        if result == nil { Self.refusedLanguages.insert(request.source) }
+        translations = result ?? lyrics?.providedTranslations ?? [:]
+    }
+
+    func toggleTranslation() {
+        let isOn = !translations.isEmpty || translationRequest != nil
+        UserDefaults.karaokeTranslationEnabled = !isOn
+        if !isOn, let songLanguage { Self.refusedLanguages.remove(songLanguage) }
+        refreshTranslation()
     }
 
     private func sync() {

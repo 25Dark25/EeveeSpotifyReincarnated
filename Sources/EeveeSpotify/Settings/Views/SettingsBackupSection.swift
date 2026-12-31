@@ -21,6 +21,7 @@ struct SettingsBackupSection: View {
     private static let backup = SettingsBackup(encodedOptions: [
         "experimentsOptions": ExperimentsOptions.self, "sponsorBlockOptions": SponsorBlockOptions.self,
         "lyricsOptions": LyricsOptions.self, "lyricsColors": LyricsColorOptions.self, "karaokeOptions": KaraokeOptions.self,
+        "karaokeTranslationEnabled": Bool.self,
         "lyricsCascade": LyricsCascadeOptions.self,
         "lyricsTimingOffsets": LyricsTimingOffsets.self, "lyricsTimingEnabled": Bool.self,
         "eeveeEqualizerOptions": EqualizerOptions.self, "eeveeEqualizerUserPresets": [EqualizerUserPreset].self,

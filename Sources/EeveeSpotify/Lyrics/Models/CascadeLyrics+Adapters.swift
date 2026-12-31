@@ -112,7 +112,10 @@ extension CascadeLyrics {
     /// Channel B (design §4.2/§4.15): real word sync when the wordSync component was adopted; otherwise the
     /// existing line-synced pseudo fill over the merged lines.
     func karaokeForChannelB() -> KaraokeLyricsDto? {
-        if let wordSync { return wordSync }
+        if let wordSync {
+            guard translation != nil else { return wordSync }
+            return wordSync.attaching(translation, of: toLyricsDto().lines)
+        }
         guard hasLineSync else { return nil }
         return KaraokeLyricsDto.lineSynced(
             from: toLyricsDto(),

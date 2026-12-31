@@ -36,5 +36,6 @@ extension KaraokeLyricsDto {
 
         guard !lines.isEmpty else { return nil }
         return KaraokeLyricsDto(lines: lines, songWriters: [], providerCode: nil, providerName: providerName)
+            .attaching(dto.translation, of: dto.lines)
     }
 }

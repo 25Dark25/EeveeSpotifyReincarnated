@@ -166,7 +166,12 @@ struct KaraokeLyricsView: View {
                         // A new song starts from its own scroll position and state.
                         .id(model.trackId)
                 }
-                closeButton
+                HStack(spacing: 10) {
+                    if model.translationSource != .none { translationButton }
+                    closeButton
+                }
+                .padding(.top, 50)
+                .padding(.trailing, 20)
                 if model.lyrics != nil, UserDefaults.lyricsTimingEnabled {
                     timingOffsetControls
                 }
@@ -174,6 +179,9 @@ struct KaraokeLyricsView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .modifier(KaraokeTranslator(request: model.translationRequest) { [weak model] request, result in
+            model?.finishTranslation(request, result: result)
+        })
     }
 
     private func content(
@@ -194,6 +202,7 @@ struct KaraokeLyricsView: View {
                 colors: style.colors,
                 blurRadius: style.blurRadius,
                 lineVersion: model.layoutVersion,
+                translations: model.translations,
                 currentMs: adjustedMs,
                 activeLineIndex: plan.activeLineIndex(at: adjustedMs),
                 screenWidth: screenWidth,
@@ -293,8 +302,22 @@ struct KaraokeLyricsView: View {
                 .padding(14)
                 .background(closeButtonBackground)
         }
-        .padding(.top, 50)
-        .padding(.trailing, 20)
+    }
+
+    private var translationButton: some View {
+        Button { model.toggleTranslation() } label: {
+            Image(systemName: model.translations.isEmpty ? "character.bubble" : "character.bubble.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.white.opacity(0.85))
+                // The size of the arrow next to it, for two equal circles.
+                .frame(width: 20, height: 12)
+                .opacity(model.translationRequest == nil ? 1 : 0)
+                .overlay {
+                    if model.translationRequest != nil { ProgressView().tint(.white) }
+                }
+                .padding(14)
+                .background(closeButtonBackground)
+        }
     }
 }
 
@@ -306,6 +329,7 @@ private struct KaraokeScrollingLines: View {
     let colors: KaraokeWordColors
     let blurRadius: CGFloat
     let lineVersion: Int
+    let translations: [Int: String]
     let currentMs: Int
     let activeLineIndex: Int?
     let screenWidth: CGFloat
@@ -323,6 +347,13 @@ private struct KaraokeScrollingLines: View {
         // Single-curve stand-in for SpicyLyrics' overshoot scroll.
         withAnimation(.timingCurve(0.3, 1.4, 0.7, 1.0, duration: 0.8)) {
             proxy.scrollTo(index, anchor: UnitPoint(x: 0.5, y: 0.38))
+        }
+    }
+
+    private func showActiveLine(_ proxy: ScrollViewProxy) {
+        guard let activeLineIndex = activeLineIndex, activeLineIndex < lyrics.lines.count else { return }
+        DispatchQueue.main.async {
+            proxy.scrollTo(activeLineIndex, anchor: UnitPoint(x: 0.5, y: 0.38))
         }
     }
 
@@ -355,20 +386,36 @@ private struct KaraokeScrollingLines: View {
                         if plan.lines.indices.contains(index) {
                             let layout = layouts[index]
                             let line = plan.lines[index]
-                            KaraokeLineView(
-                                layout: layout,
-                                // Only the line being sung needs the live position.
-                                currentMs: plan.lineMs(for: index, at: currentMs, activeLineIndex: activeLineIndex),
-                                isActiveLine: index == activeLineIndex || plan.isStillSung(index, at: currentMs),
-                                availableWidth: max(0, screenWidth - horizontalPadding * 2),
-                                alignment: line.alignment,
-                                lineVersion: lineVersion,
-                                colors: colors,
-                                blurRadius: blurRadius,
-                                isBackground: line.isBackground,
-                                smoothsProgress: smoothsProgress
-                            )
-                            .equatable()
+                            let lineMs = plan.lineMs(for: index, at: currentMs, activeLineIndex: activeLineIndex)
+                            let isActive = index == activeLineIndex || plan.isStillSung(index, at: currentMs)
+                            let width = max(0, screenWidth - horizontalPadding * 2)
+                            VStack(spacing: 6) {
+                                KaraokeLineView(
+                                    layout: layout,
+                                    // Only the line being sung needs the live position.
+                                    currentMs: lineMs,
+                                    isActiveLine: isActive,
+                                    availableWidth: width,
+                                    alignment: line.alignment,
+                                    lineVersion: lineVersion,
+                                    colors: colors,
+                                    blurRadius: blurRadius,
+                                    isBackground: line.isBackground,
+                                    smoothsProgress: smoothsProgress
+                                )
+                                .equatable()
+
+                                if let translation = translations[index] {
+                                    KaraokeTranslationRow(
+                                        text: translation,
+                                        isActiveLine: isActive,
+                                        availableWidth: width,
+                                        alignment: line.alignment,
+                                        blurRadius: blurRadius,
+                                        isRTL: layout.isRTL
+                                    )
+                                }
+                            }
                             .id(index)
                             .padding(.horizontal, horizontalPadding)
                             .contentShape(Rectangle())
@@ -406,17 +453,36 @@ private struct KaraokeScrollingLines: View {
                 guard target < lyrics.lines.count else { return }
                 scroll(proxy, to: target)
             }
-            .onChange(of: screenWidth) { _ in
-                // Rotated: the lines wrap differently, so the active one is somewhere else.
-                guard let activeLineIndex = activeLineIndex, activeLineIndex < lyrics.lines.count else { return }
-                DispatchQueue.main.async {
-                    proxy.scrollTo(activeLineIndex, anchor: UnitPoint(x: 0.5, y: 0.38))
-                }
-            }
+            // Rotated or translated: the lines take another height, so the active one is somewhere else.
+            .onChange(of: screenWidth) { _ in showActiveLine(proxy) }
+            .onChange(of: translations.isEmpty) { _ in showActiveLine(proxy) }
             // Flip the list and counter-flip rows; y-only so leading/trailing alignment isn't mirrored.
             .scaleEffect(x: 1, y: flip)
         }
         .environment(\.layoutDirection, plan.isRTL ? .rightToLeft : .leftToRight)
+    }
+}
+
+/// What a line means, under it and on its side of the screen.
+@available(iOS 15.0, *)
+private struct KaraokeTranslationRow: View {
+    let text: String
+    let isActiveLine: Bool
+    let availableWidth: CGFloat
+    let alignment: KaraokeLineAlignment
+    let blurRadius: CGFloat
+    let isRTL: Bool
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundColor(.white.opacity(isActiveLine ? 0.8 : 0.35))
+            .multilineTextAlignment(alignment == .leading ? .leading : (alignment == .trailing ? .trailing : .center))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: availableWidth, alignment: Alignment(horizontal: alignment.horizontalAlignment, vertical: .center))
+            .blur(radius: isActiveLine ? 0 : blurRadius)
+            .animation(.easeOut(duration: 0.35), value: isActiveLine)
+            .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
     }
 }
 

@@ -72,7 +72,7 @@ for main_swift in Tests/*/main.swift; do
             ;;
         CascadeMerger)
             models=Sources/EeveeSpotify/Lyrics/Models
-            extra_sources+=("$models"/{CascadeMerger,CascadeLyrics,CascadeLyrics+Adapters,KaraokeLyricsDto,LyricsLineDto,LyricsTranslationDto,LyricsRomanizationStatus}.swift
+            extra_sources+=("$models"/{CascadeMerger,CascadeLyrics,CascadeLyrics+Adapters,KaraokeLyricsDto,KaraokeLyricsDto+Translation,LyricsLineDto,LyricsTranslationDto,LyricsRomanizationStatus}.swift
                 "$models"/Settings/LyricsSource.swift)
             ;;
         LyricsRetryLimit)
@@ -132,6 +132,10 @@ for main_swift in Tests/*/main.swift; do
             ;;
         KaraokeLineTouch)
             extra_sources+=("Sources/EeveeSpotify/Karaoke/KaraokeLineTouch.swift")
+            ;;
+        KaraokeTranslation)
+            models=Sources/EeveeSpotify/Lyrics/Models
+            extra_sources+=("$models"/{KaraokeLyricsDto,KaraokeLyricsDto+Translation,LyricsLineDto,LyricsTranslationDto}.swift)
             ;;
         StockTabs)
             extra_sources+=("Sources/EeveeSpotify/LiquidGlass/StockTabs.swift")

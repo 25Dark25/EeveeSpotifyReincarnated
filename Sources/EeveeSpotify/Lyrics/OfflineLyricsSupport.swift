@@ -216,7 +216,7 @@ private func offlineEntry(_ dto: LyricsDto, used: LyricsSource, source: LyricsSo
     // The custom view's lyrics are made as playback makes them: a provider's own (Spicy Lyrics), or
     // upstream's line-synced view of the provider's answer.
     let viewLyrics = used == source && source.supportsCustomLyricsView
-        ? karaoke ?? KaraokeLyricsDto.lineSynced(from: dto, providerName: used.description) : nil
+        ? karaoke?.attaching(dto.translation, of: dto.lines) ?? KaraokeLyricsDto.lineSynced(from: dto, providerName: used.description) : nil
     return (lyrics, viewLyrics.flatMap { try? JSONEncoder().encode($0) }, savedDTO.romanization == .romanized)
 }
 

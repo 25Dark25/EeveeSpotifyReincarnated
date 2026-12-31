@@ -95,6 +95,8 @@ struct KaraokeLineDto: Codable {
     var endMs: Int
     var isOpposite: Bool = false
     var isBackground: Bool = false
+    /// What the lyrics source says this line means (see KaraokeLyricsDto+Translation).
+    var translation: String? = nil
 
     var plainText: String { syllables.plainText }
 
@@ -167,6 +169,7 @@ struct KaraokeLyricsDto: Codable {
     var uploaderUrl: String? = nil
     var makerName: String? = nil
     var makerUrl: String? = nil
+    var translationLanguage: String? = nil
 
     /// Counts for the debug log, so one device session shows which
     /// candidate carried what.
@@ -179,7 +182,7 @@ struct KaraokeLyricsDto: Codable {
 
 extension KaraokeLineDto {
     private enum CodingKeys: String, CodingKey {
-        case syllables, startMs, endMs, isOpposite, isBackground
+        case syllables, startMs, endMs, isOpposite, isBackground, translation
     }
 
     // Downloads saved before `isOpposite` existed must keep decoding.
@@ -190,6 +193,7 @@ extension KaraokeLineDto {
         endMs = try container.decode(Int.self, forKey: .endMs)
         isOpposite = try container.decodeIfPresent(Bool.self, forKey: .isOpposite) ?? false
         isBackground = try container.decodeIfPresent(Bool.self, forKey: .isBackground) ?? false
+        translation = try container.decodeIfPresent(String.self, forKey: .translation)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -199,5 +203,6 @@ extension KaraokeLineDto {
         try container.encode(endMs, forKey: .endMs)
         try container.encode(isOpposite, forKey: .isOpposite)
         try container.encode(isBackground, forKey: .isBackground)
+        try container.encodeIfPresent(translation, forKey: .translation)
     }
 }
