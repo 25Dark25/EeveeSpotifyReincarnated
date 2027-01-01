@@ -128,8 +128,8 @@ for main_swift in $SUITES; do
         ServerSidedFeaturePolicy)
             extra_sources+=("Sources/EeveeSpotify/Premium/Helpers/ServerSidedFeaturePolicy.swift")
             ;;
-        KaraokeLineTouch)
-            extra_sources+=("Sources/EeveeSpotify/Karaoke/KaraokeLineTouch.swift")
+        KaraokeScrollHold)
+            extra_sources+=("Sources/EeveeSpotify/Karaoke/KaraokeScrollHold.swift")
             ;;
         KaraokeTranslation)
             models=Sources/EeveeSpotify/Lyrics/Models
@@ -137,6 +137,9 @@ for main_swift in $SUITES; do
             ;;
         StockTabs)
             extra_sources+=("Sources/EeveeSpotify/LiquidGlass/StockTabs.swift")
+            ;;
+        GlassTabSelection)
+            extra_sources+=("Sources/EeveeSpotify/LiquidGlass/GlassTabSelection.swift")
             ;;
         SettingsBackup)
             extra_sources+=("Sources/EeveeSpotify/Settings/Models/SettingsBackup.swift")
